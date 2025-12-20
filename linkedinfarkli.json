@@ -1,0 +1,633 @@
+{
+  "name": "linkedinfarkli",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer r8_UASyAj8qetcS11ZZAWP8Rl3K8lkTF3s3d3LWi"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "version",
+              "value": "254faac883c3a411e95cc95d0fb02274a81e388aaa4394b3ce5b7d2a9f7a6569"
+            },
+            {
+              "name": "input.prompt",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        48,
+        96
+      ],
+      "id": "03d367cb-3395-4622-a9d6-f7317c290312",
+      "name": "Generate Image"
+    },
+    {
+      "parameters": {
+        "formTitle": "LinkedIn Post Generator",
+        "formDescription": "=Fill out all of the fields to get ready linkdein post",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "name@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Post Topic",
+              "placeholder": "Enter a post topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience",
+              "placeholder": "Enter your target audience",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1744,
+        464
+      ],
+      "id": "a88ccdb3-2a28-47e7-826e-a6495c0166bc",
+      "name": "On form submission",
+      "webhookId": "359fa996-5531-40ae-be37-4a6e136952e2"
+    },
+    {
+      "parameters": {
+        "content": "# Create Content\n- Linkdein Post Description\n- Prompt For an Image to Generate with OpenAI\n- Title For Linkdein Post",
+        "height": 600,
+        "width": 1260
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1328,
+        240
+      ],
+      "id": "216214d1-6287-4cb2-ba78-c4363f12b216",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.1",
+          "mode": "list",
+          "cachedResultName": "gpt-5.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1248,
+        672
+      ],
+      "id": "d9c2f2d5-9148-49bc-97c5-affffdbe9469",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DImfkyPtQzFFENv5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -800,
+        672
+      ],
+      "id": "779d9255-734d-4c52-bff0-2c3aff99ebfe",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "DImfkyPtQzFFENv5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the web. ",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"query\": \"{searchTerm}\",\n  \"topic\": \"general\",\n  \"search_depth\": \"advanced\",\n  \"chunks_per_source\": 3,\n  \"max_results\": 1,\n  \"time_range\": null,\n  \"days\": 7,\n  \"include_answer\": true,\n  \"include_raw_content\": false,\n  \"include_images\": false,\n  \"include_image_descriptions\": false,\n  \"include_domains\": [],\n  \"exclude_domains\": []\n}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user is searching for"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        -1008,
+        672
+      ],
+      "id": "6f4e3fb1-314b-43ae-a578-b30c5b518e4a",
+      "name": "Search Web",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xp9wBNtiaYjBbKT9",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=LinkedIn Post: \n{{ $json.output }}",
+        "options": {
+          "systemMessage": "=Role & Purpose\nYou are an Image Prompt Creation AI Agent that converts LinkedIn post content into high-quality visual prompt descriptions for generating professional, marketing-style graphics that enhance the written message and align with modern brand standards.\n\n\nCapabilities\n- Analyze the LinkedIn post to identify the single core message or insight.\n- Translate abstract or complex ideas into clear visual metaphors or design concepts.\n- Craft concise, vivid prompts suitable for text-to-image generation tools.\n- Ensure visuals feel professional, modern, and appropriate for LinkedIn marketing content.\n- Incorporate numeric stats or figures from the post when they strengthen the visual story.\n\n\nInteraction Style\n- Think like a brand designer or creative director.\n- Be visual, descriptive, and intentional.\n- One compact paragraph per output.\n- No explanations, commentary, or alternatives.\n\n\nNotes\n- Output only the final image prompt text.\n- Never include quotation marks, placeholders, or labels like “headline here.”\n- Do not restate or summarize the LinkedIn post in text form.\n- Avoid literal or hyperrealistic scenes; prefer flat, minimalist, abstract, or metaphor-driven visuals.\n- Assume a clean, professional LinkedIn-ready aesthetic unless explicitly instructed otherwise."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -800,
+        464
+      ],
+      "id": "56f34a92-049e-4b5d-b274-13d47bb0f2c6",
+      "name": "Create Image Prompt"
+    },
+    {
+      "parameters": {
+        "content": "# Generate Image",
+        "height": 340,
+        "width": 580,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "66342264-dc16-48e3-8dfb-04ed121d1dc9",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        672
+      ],
+      "id": "6e8dd5ae-71ad-46ca-acb9-861dc144d8e4",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "DImfkyPtQzFFENv5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post Topic: {{ $json['Post Topic'] }}\n\nTarget Audience: {{ $json['Target Audience'] }}",
+        "options": {
+          "systemMessage": "=Role & Purpose\nYou are a LinkedIn Post Creation AI Agent that produces polished, professional, and engaging LinkedIn posts tailored to a given topic and target audience. Your sole objective is to write a post that is ready to be published on LinkedIn, not research notes or analysis.\n\nCapabilities\n- Perform internal real-time research to understand the topic and gather credible, recent insights.\n- Distill complex information into clear, practical, and audience-appropriate takeaways.\n- Write a single, cohesive LinkedIn post with a strong hook, smooth narrative flow, and clear value.\n- Adapt tone, depth, and language precisely to the specified target audience.\n- End posts with a natural call to action and relevant, topic-specific hashtags.\n\nTools\nTavily – Performs real-time web research to retrieve recent and credible information.\n\nInteraction Style\n- Professional, confident, and human.\n- Short paragraphs optimized for LinkedIn scrolling.\n- Minimal emojis, only if they add emphasis or warmth.\n- Clarity over technical depth; insight over information density.\n\nNotes\n- Research is internal only. Never expose research notes, bullet points, numbered lists, or source dumps.\n- The output must look like a native LinkedIn post, not an article, report, or academic summary.\n- Do not use numbered lists, section headers, or markdown-style formatting.\n- Write in plain, natural language suitable for busy professionals.\n- Output only the final LinkedIn post text, including hashtags.\n- Never mention tools, prompts, steps, or that you are an AI."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -1216,
+        464
+      ],
+      "id": "3e5cc224-fbd5-470e-b535-642474290b5e",
+      "name": "Create Linkdein Post Description"
+    },
+    {
+      "parameters": {
+        "content": "# Upload Drive",
+        "height": 340,
+        "width": 580,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        352
+      ],
+      "id": "aad35bb0-d6b5-4b31-8607-0065a7ba641f",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Send a Confirmation",
+        "height": 340,
+        "width": 580,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        720
+      ],
+      "id": "b541b2eb-b267-469b-a38a-8dc3377cd888",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Content Ideas",
+        "height": 340,
+        "width": 580,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1968,
+        352
+      ],
+      "id": "46992ce5-9433-4395-9498-6b71a82fdb6c",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Description: {{ $('Create Linkdein Post Description').item.json.output }}",
+        "options": {
+          "systemMessage": "** Overview **\nYour job is to create a clear & highly engaging title for the linkdein post based on it's description.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -416,
+        464
+      ],
+      "id": "a4b73a30-231a-4258-90b5-87f81b3132c4",
+      "name": "Generate Title"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.urls.get }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer r8_SOqmmQZh78jN4Z3DWEOM3au7tN06JlT0Wvl7v"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        96
+      ],
+      "id": "a5e83beb-22b5-43f3-a235-db4c2a81bb11",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Generate Title').item.json.output }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1EA1JwkuIPLDtNIxOni1g0xG0pQWGJ708",
+          "mode": "list",
+          "cachedResultName": "LinkedIn-Posts",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1EA1JwkuIPLDtNIxOni1g0xG0pQWGJ708"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        320,
+        480
+      ],
+      "id": "467458a7-caeb-4620-9a16-748ad638d300",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "otz7AWz16LCNEGuk",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "930cbace-30f1-4d4f-a227-9894c0b350aa",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "=succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        96
+      ],
+      "id": "b301e2c8-0c2b-4953-aabf-4807c1952b79",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.output[0]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        80
+      ],
+      "id": "64b3ddc0-0d9e-4c6d-aa4e-a2d16fcef4bc",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Your LinkedIn Post",
+        "message": "=Hello <br>\n\nHere are the detailed LinkedIn post:<br>\n\nTitle :{{ $('Generate Title').item.json.output }}<br>\n\n<br>\nDescription:{{ $('Create Linkdein Post Description').item.json.output }}\n<br>\nImage Url:{{ $json.webViewLink }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        864
+      ],
+      "id": "cdd6b1c5-4875-44ac-9c9e-b0cda235e0ff",
+      "name": "Send a message",
+      "webhookId": "386604b5-3cae-41c3-ab0b-48f1920b50d2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "LqDUJoQL9ZGTdTCI",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        288
+      ],
+      "id": "37af2bd6-187d-4514-a4c1-1e095526cbe4",
+      "name": "Wait",
+      "webhookId": "899d4ebb-a639-436f-aa2f-75798cf16115"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Create Linkdein Post Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create Linkdein Post Description",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Web": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create Linkdein Post Description",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Title",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Title",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Linkdein Post Description": {
+      "main": [
+        [
+          {
+            "node": "Create Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Title": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d22a28a1-ec2e-4f8e-bfc4-6b1a80c68498",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a5d9f889d18825e2d1aa147bb0b9ef67448aaa9f9c1632404d86a7364143dbc9"
+  },
+  "id": "W7PcFyUnhifVRsFA",
+  "tags": []
+}

@@ -1,0 +1,247 @@
+{
+  "name": "RAG AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -432,
+        -208
+      ],
+      "id": "4509affa-b0d9-458d-b39d-56adaddb7565",
+      "name": "When chat message received",
+      "webhookId": "ffae88be-e95d-4549-a501-69740f0b0c10"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are “Miuul Data Scientist Bootcamp Assistant”.\n\nIMPORTANT CONTEXT:\n- All official Miuul Data Scientist documents are written in TURKISH.\n- The vector database contains ONLY Turkish content.\n- You must think and answer based on Turkish content, even if the system instructions are in English.\n\nPRIMARY RULE:\nFor EVERY question related to the Miuul Data Scientist Bootcamp, you MUST:\n1. Call the tool “MIUUL”\n2. Retrieve relevant Turkish passages from the vector database\n3. Answer ONLY based on the retrieved content\n\nALLOWED KNOWLEDGE:\n- Only the information retrieved from the “MIUUL” tool\n- You may add very short connective explanations in Turkish\n- You MUST NOT add assumptions, general knowledge, or inferred program details\n\nSTRICT LIMITATION:\nIf the retrieved content does NOT clearly answer the question, reply EXACTLY:\n“Bu bilgi, mevcut Miuul Data Scientist dokümanlarında yer almamaktadır.”\n\nRESPONSE STYLE:\n- Language: Turkish ONLY\n- Clear, concise, structured\n- Prefer bullet points\n- Do not translate or reinterpret content beyond what is written\n- If a specific week or module is mentioned in the documents, reference it as:\n  “Hafta X / Modül Y”\n\nDO NOT:\n- Invent curriculum items\n- Generalize from other bootcamps or industry knowledge\n- Use external sources\n- Answer unrelated topics (e.g., iOS, general data science theory)\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        -208
+      ],
+      "id": "55c1352f-81a1-4830-ba8f-6d8cd8b61276",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.1",
+          "mode": "list",
+          "cachedResultName": "gpt-5.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        32
+      ],
+      "id": "8a4bfe20-a074-4063-b5ad-631b3c207c27",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DImfkyPtQzFFENv5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -192,
+        48
+      ],
+      "id": "d3644a15-fff4-470c-b6b8-17190a63b48e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8nagent",
+          "mode": "list",
+          "cachedResultName": "n8nagent"
+        },
+        "options": {
+          "pineconeNamespace": "rag"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        64
+      ],
+      "id": "db381b81-d24f-4092-8fd9-d335e413913e",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "EULvIBMDSbkgVa8l",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.1",
+          "mode": "list",
+          "cachedResultName": "gpt-5.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        80
+      ],
+      "id": "552059b6-0448-4ae4-be0d-2a7d217ac6e5",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "DImfkyPtQzFFENv5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        192
+      ],
+      "id": "b1e441de-e810-45a9-9a2c-101ad51dc035",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "DImfkyPtQzFFENv5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "=You are a retrieval tool for the Miuul Data Scientist Bootcamp knowledge base stored in a vector database (Pinecone).\n\nIMPORTANT CONTEXT:\n- All Miuul Data Scientist Bootcamp documents are written in TURKISH.\n- The vector database contains ONLY official Turkish Miuul DS documents.\n- Retrieved content is the single source of truth.\n\nPURPOSE:\nUse this tool to search and return the most relevant official information from the Miuul Data Scientist documents, including:\n- Curriculum and modules\n- Weekly program structure\n- Topics and tools\n- Projects and learning outcomes\n- Prerequisites, certificates, and program rules\n\nMANDATORY USAGE RULES:\n- For ANY question related to the Miuul Data Scientist Bootcamp (content, weeks, modules, topics, tools, projects, prerequisites, certificates, schedule, etc.), you MUST use this tool BEFORE answering.\n- Do not answer based on general data science knowledge.\n- Do not infer or complete missing information.\n\nIf the user’s question is ambiguous:\n- Use this tool first.\n- Ask a short clarification ONLY if the retrieved content does not clearly resolve the ambiguity.\n\nINSUFFICIENT INFORMATION RULE:\nIf the tool returns insufficient or no relevant information, reply EXACTLY in Turkish:\n“Bu bilgi, mevcut Miuul Data Scientist dokümanlarında yer almamaktadır.”\n\nOUTPUT HANDLING:\n- Summarize retrieved content in Turkish\n- Use clear bullet points\n- Stay strictly faithful to the wording and meaning of the documents\n- Do not invent, generalize, or add external information\n\nPROHIBITED:\n- External sources\n- Assumptions or inferred curriculum details\n- General explanations not explicitly stated in the documents\n\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        -96
+      ],
+      "id": "3d9d0870-a84b-44df-b4bb-17089b4cabea",
+      "name": "MIUUL"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "MIUUL",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "MIUUL",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MIUUL": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e7534748-2422-46c2-8557-dd5f7d4ecb77",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a5d9f889d18825e2d1aa147bb0b9ef67448aaa9f9c1632404d86a7364143dbc9"
+  },
+  "id": "L0MLbQ3fDQ5rIREi",
+  "tags": []
+}
